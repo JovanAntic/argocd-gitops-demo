@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kprod
+resources:
+- ../../base
+replicas:
+- name: nginx-app
+  count: 2
+labels:
+- pairs:
+    environment: prod
+  includeSelectors: false
+  includeTemplates: true
+patches:
+- target:
+    kind: Service
+    name: nginx-app
+  patch: |-
+    - op: add
+      path: /spec/ports/0/nodePort
+      value: 30094
+- target:
+    kind: Deployment
+    name: nginx-app
+  patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/resources
+      value:
+        requests:
+          memory: 128Mi
+          cpu: 250m
+        limits:
+          memory: 256Mi
+          cpu: 500m
+    - op: add
+      path: /spec/template/spec/containers/0/livenessProbe
+      value:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 30
+        periodSeconds: 10
+    - op: add
+      path: /spec/template/spec/containers/0/readinessProbe
+      value:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 5
+        periodSeconds: 5
