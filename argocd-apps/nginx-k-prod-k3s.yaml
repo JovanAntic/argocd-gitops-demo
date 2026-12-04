@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nginx-k-prod-k3s
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JovanAntic/argocd-gitops-demo
+    targetRevision: HEAD
+    path: environments-kustomize/overlays/prod
+  destination:
+    name: k3s-prod
+    namespace: kprod
+  syncPolicy:
+    syncOptions:
+    - CreateNamespace=true
